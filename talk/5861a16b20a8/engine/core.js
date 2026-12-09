@@ -377,8 +377,12 @@ function template(sec, i, all) {
   if (sec.dataset.templated) return;
   sec.dataset.templated = '1';
   const notes = $(':scope > aside.notes', sec);
+  const bleeds = Array.from(sec.childNodes).filter(k => k.nodeType === 1 && k.classList.contains('bleed'));
   const kids = Array.from(sec.childNodes).filter(k => k !== notes && !(k.nodeType === 1 && k.classList.contains('bleed')));
   const stage = H('div', { class: 'stage' });
+  let bg = null;
+  const ensureBg = () => bg || (bg = H('div', { class: 'scene-bg', 'aria-hidden': 'true' }));
+  bleeds.forEach(b => ensureBg().appendChild(b));
   const isScrolly = sec.classList.contains('scrolly');
   if (isScrolly && sec.dataset.stages) sec.style.setProperty('--stages', sec.dataset.stages);
   let riseIdx = 0;
@@ -390,7 +394,7 @@ function template(sec, i, all) {
   if (sec.classList.contains('chapter')) {
     const wave = S('svg', { class: 'ch-wave', viewBox: '0 0 1600 200', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
     S('path', { d: chapterWavePath(parseInt(chapter.no, 10) || 1) }, wave);
-    sec.appendChild(wave);
+    ensureBg().appendChild(wave);
     rise(H('div', { class: 'ch-no', text: chapter.no || pad2(i + 1) }, stage));
     rise(H('h2', { class: 'ch-title', text: sec.dataset.title || chapter.title }, stage));
     if (sec.dataset.sub) rise(H('p', { class: 'ch-sub', html: sec.dataset.sub }, stage));
@@ -444,9 +448,11 @@ function template(sec, i, all) {
   H('div', { class: 'pgno', 'aria-hidden': 'true', html: pgHtml }, sec);
   if (isScrolly) {
     const pin = H('div', { class: 'pin' });
+    if (bg) pin.appendChild(bg);
     pin.appendChild(stage);
     sec.insertBefore(pin, notes || null);
   } else {
+    if (bg) sec.insertBefore(bg, notes || null);
     sec.insertBefore(stage, notes || null);
   }
 }

@@ -51,6 +51,7 @@ kbd {
            raw（不加标题）、statement（一句话宣告页）、chapter（章扉页）、
            recap（章小结）、scrolly（滚动叙事页） */
 .scene { position: relative; min-height: calc(var(--vh) * 100); display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
+.scene-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .scene.dark { background: var(--paper); }
 .stage {
   /* 宽度保持 16:9 舞台的宽；高度占满屏幕：4:3 屏幕上标题贴顶，多出来的高度给正文 */
@@ -743,8 +744,10 @@ body.presenter-mode .presenter {
   html.fit .scrolly { height: 100vh; height: 100svh; }
   html.fit .scrolly > .pin { position: relative; height: 100%; }
   html.fit .hero { --sh: 720px; }
-  html.fit .stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 50% 50%; transform: translate(-50%, -50%) scale(var(--fit)); }
-  html.fit.rot .stage { transform: translate(-50%, -50%) rotate(90deg) scale(var(--fit)); }
+  html.fit .stage,
+  html.fit .scene-bg { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 50% 50%; transform: translate(-50%, -50%) scale(var(--fit)); }
+  html.fit.rot .stage,
+  html.fit.rot .scene-bg { transform: translate(-50%, -50%) rotate(90deg) scale(var(--fit)); }
   html.fit .rail, html.fit .verify-badge, html.fit .dock .desk-only { display: none !important; }
   html.fit .pgno { left: 12px; bottom: 10px; }
   html.fit .navmenu { right: 12px; width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 24px); max-height: calc(100svh - 24px); animation: page-in .2s ease-out; }
@@ -788,6 +791,7 @@ html.reduced.js body { animation: none; }
   .scene.print-cur { --exit: 0 !important; width: 1280px; height: 720px !important; min-height: 0 !important; overflow: hidden; break-inside: avoid; }
   .scene.print-cur > .pin { position: relative !important; height: 720px !important; }
   .scene.print-cur .stage { width: 1280px !important; height: 720px !important; position: relative !important; left: auto !important; top: auto !important; transform: none !important; }
+  .scene.print-cur .scene-bg { width: 1280px !important; height: 720px !important; position: absolute !important; left: 0 !important; top: 0 !important; transform: none !important; }
   .hero { --sh: 720px; }
   .print-cur .rise { opacity: 1 !important; }
   .print-cur *, .print-cur *::before, .print-cur *::after { transition: none !important; }
